@@ -80,6 +80,7 @@ app.include_router(users.router, prefix="/api/users", tags=["Users"])
 app.include_router(requisitions.router, prefix="/api/requisitions", tags=["Requisitions"])
 app.include_router(candidates.router, prefix="/api/candidates", tags=["Candidates"])
 app.include_router(app_submissions.router, prefix="/api/applications", tags=["Applications"])
+app.include_router(ai.router, prefix="/api/ai", tags=["AI Features"])
 
 @app.get("/api/health")
 async def health_check():
