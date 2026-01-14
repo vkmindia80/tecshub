@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, status, Request, Depends, Query
+from typing import Optional
 from models import (
     RequisitionCreate, 
     RequisitionUpdate, 
