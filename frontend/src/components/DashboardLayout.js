@@ -68,6 +68,31 @@ const DashboardLayout = ({ children, title }) => {
                   >
                     Applications
                   </button>
+                  {/* AI Features Dropdown */}
+                  <div className="relative group">
+                    <button className="px-3 py-2 text-sm font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors flex items-center">
+                      🤖 AI Features
+                      <svg className="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                    <div className="absolute left-0 mt-2 w-56 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                      <div className="py-1">
+                        <button
+                          onClick={() => navigate('/ai/resume-parser')}
+                          className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+                        >
+                          📄 Resume Parser
+                        </button>
+                        <button
+                          onClick={() => navigate('/ai/candidate-matching')}
+                          className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+                        >
+                          🎯 Candidate Matching
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
