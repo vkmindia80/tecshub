@@ -240,4 +240,78 @@ export const candidateService = {
   },
 };
 
+export const applicationService = {
+  submitApplication: async (data) => {
+    const response = await api.post('/api/applications', data);
+    return response.data;
+  },
+
+  getApplications: async (requisitionId = null, candidateId = null, statusFilter = null, skip = 0, limit = 100) => {
+    let url = `/api/applications?skip=${skip}&limit=${limit}`;
+    if (requisitionId) {
+      url += `&requisition_id=${requisitionId}`;
+    }
+    if (candidateId) {
+      url += `&candidate_id=${candidateId}`;
+    }
+    if (statusFilter) {
+      url += `&status_filter=${statusFilter}`;
+    }
+    const response = await api.get(url);
+    return response.data;
+  },
+
+  getApplication: async (applicationId) => {
+    const response = await api.get(`/api/applications/${applicationId}`);
+    return response.data;
+  },
+
+  updateApplicationStatus: async (applicationId, newStatus, notes = null, rejectionReason = null) => {
+    let url = `/api/applications/${applicationId}/status?new_status=${newStatus}`;
+    if (notes) {
+      url += `&notes=${encodeURIComponent(notes)}`;
+    }
+    if (rejectionReason) {
+      url += `&rejection_reason=${encodeURIComponent(rejectionReason)}`;
+    }
+    const response = await api.put(url);
+    return response.data;
+  },
+
+  addNote: async (applicationId, note) => {
+    const response = await api.post(`/api/applications/${applicationId}/notes?note=${encodeURIComponent(note)}`);
+    return response.data;
+  },
+
+  getRequisitionApplications: async (requisitionId, statusFilter = null) => {
+    let url = `/api/applications/requisition/${requisitionId}/applications`;
+    if (statusFilter) {
+      url += `?status_filter=${statusFilter}`;
+    }
+    const response = await api.get(url);
+    return response.data;
+  },
+
+  withdrawApplication: async (applicationId) => {
+    const response = await api.delete(`/api/applications/${applicationId}`);
+    return response.data;
+  },
+};
+
+export const vendorService = {
+  getAssignedRequisitions: async (statusFilter = null, skip = 0, limit = 100) => {
+    let url = `/api/requisitions/assigned-to-me?skip=${skip}&limit=${limit}`;
+    if (statusFilter) {
+      url += `&status_filter=${statusFilter}`;
+    }
+    const response = await api.get(url);
+    return response.data;
+  },
+
+  assignVendors: async (requisitionId, vendorIds) => {
+    const response = await api.post(`/api/requisitions/${requisitionId}/assign-vendors`, vendorIds);
+    return response.data;
+  },
+};
+
 export default api;
