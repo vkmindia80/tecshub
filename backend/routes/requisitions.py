@@ -143,11 +143,27 @@ async def get_requisition(
     
     # Check permissions
     if current_user["role"] != UserRole.SUPER_ADMIN.value:
-        if requisition["tenant_id"] != current_user["tenant_id"]:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Cannot access requisitions from other tenants"
-            )
+        # Check if it's from their tenant (for clients)
+        if requisition["tenant_id"] == current_user["tenant_id"]:
+            pass  # Allow access
+        else:
+            # Check if vendor has access to this requisition
+            tenant = await db.tenants.find_one({"id": current_user["tenant_id"]})
+            if tenant and tenant["type"] == "staffing_vendor":
+                assignment = await db.vendor_requisitions.find_one({
+                    "requisition_id": requisition_id,
+                    "vendor_id": current_user["tenant_id"]
+                })
+                if not assignment:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="Cannot access requisitions not assigned to you"
+                    )
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Cannot access requisitions from other tenants"
+                )
     
     # Enrich with names
     creator = await db.users.find_one({"id": requisition["created_by"]})
