@@ -139,4 +139,105 @@ export const userService = {
   },
 };
 
+export const requisitionService = {
+  createRequisition: async (data) => {
+    const response = await api.post('/api/requisitions', data);
+    return response.data;
+  },
+
+  getRequisitions: async (statusFilter = null, skip = 0, limit = 100) => {
+    let url = `/api/requisitions?skip=${skip}&limit=${limit}`;
+    if (statusFilter) {
+      url += `&status_filter=${statusFilter}`;
+    }
+    const response = await api.get(url);
+    return response.data;
+  },
+
+  getRequisition: async (requisitionId) => {
+    const response = await api.get(`/api/requisitions/${requisitionId}`);
+    return response.data;
+  },
+
+  updateRequisition: async (requisitionId, data) => {
+    const response = await api.put(`/api/requisitions/${requisitionId}`, data);
+    return response.data;
+  },
+
+  submitForApproval: async (requisitionId) => {
+    const response = await api.post(`/api/requisitions/${requisitionId}/submit-for-approval`);
+    return response.data;
+  },
+
+  approveRequisition: async (requisitionId) => {
+    const response = await api.post(`/api/requisitions/${requisitionId}/approve`);
+    return response.data;
+  },
+
+  rejectRequisition: async (requisitionId, reason) => {
+    const response = await api.post(`/api/requisitions/${requisitionId}/reject?reason=${encodeURIComponent(reason)}`);
+    return response.data;
+  },
+
+  deleteRequisition: async (requisitionId) => {
+    const response = await api.delete(`/api/requisitions/${requisitionId}`);
+    return response.data;
+  },
+};
+
+export const candidateService = {
+  createCandidate: async (data) => {
+    const response = await api.post('/api/candidates', data);
+    return response.data;
+  },
+
+  getCandidates: async (statusFilter = null, search = null, skills = null, skip = 0, limit = 100) => {
+    let url = `/api/candidates?skip=${skip}&limit=${limit}`;
+    if (statusFilter) {
+      url += `&status_filter=${statusFilter}`;
+    }
+    if (search) {
+      url += `&search=${encodeURIComponent(search)}`;
+    }
+    if (skills) {
+      url += `&skills=${encodeURIComponent(skills)}`;
+    }
+    const response = await api.get(url);
+    return response.data;
+  },
+
+  getCandidate: async (candidateId) => {
+    const response = await api.get(`/api/candidates/${candidateId}`);
+    return response.data;
+  },
+
+  updateCandidate: async (candidateId, data) => {
+    const response = await api.put(`/api/candidates/${candidateId}`, data);
+    return response.data;
+  },
+
+  uploadResume: async (candidateId, file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await api.post(`/api/candidates/${candidateId}/upload-resume`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  },
+
+  downloadResume: async (candidateId) => {
+    const response = await api.get(`/api/candidates/${candidateId}/download-resume`, {
+      responseType: 'blob',
+    });
+    return response.data;
+  },
+
+  deleteCandidate: async (candidateId) => {
+    const response = await api.delete(`/api/candidates/${candidateId}`);
+    return response.data;
+  },
+};
+
 export default api;
