@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from contextlib import asynccontextmanager
 
 # Import routers
-from routes import auth, tenants, users
+from routes import auth, tenants, users, requisitions, candidates
 
 load_dotenv()
 
@@ -27,6 +27,14 @@ async def lifespan(app: FastAPI):
     await db.users.create_index("tenant_id")
     await db.tenants.create_index("domain", unique=True)
     await db.tenants.create_index("subdomain", unique=True)
+    await db.requisitions.create_index("tenant_id")
+    await db.requisitions.create_index("status")
+    await db.requisitions.create_index("created_by")
+    await db.candidates.create_index("tenant_id")
+    await db.candidates.create_index("email")
+    await db.candidates.create_index([("tenant_id", 1), ("email", 1)], unique=True)
+    await db.audit_logs.create_index("tenant_id")
+    await db.audit_logs.create_index("user_id")
     
     print("✅ Connected to MongoDB")
     yield
@@ -61,6 +69,8 @@ async def add_db_to_request(request: Request, call_next):
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(tenants.router, prefix="/api/tenants", tags=["Tenants"])
 app.include_router(users.router, prefix="/api/users", tags=["Users"])
+app.include_router(requisitions.router, prefix="/api/requisitions", tags=["Requisitions"])
+app.include_router(candidates.router, prefix="/api/candidates", tags=["Candidates"])
 
 @app.get("/api/health")
 async def health_check():
