@@ -416,6 +416,133 @@ async def reject_requisition(
     
     return {"message": "Requisition rejected", "reason": reason}
 
+@router.post("/{requisition_id}/assign-vendors")
+async def assign_vendors_to_requisition(
+    request: Request,
+    requisition_id: str,
+    vendor_ids: list[str],
+    current_user: dict = Depends(admin_roles)
+):
+    """
+    Assign vendors to a requisition.
+    Creates vendor-requisition assignments.
+    """
+    db = request.state.db
+    
+    requisition = await db.requisitions.find_one({"id": requisition_id})
+    if not requisition:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Requisition not found"
+        )
+    
+    # Check permissions
+    if current_user["role"] != UserRole.SUPER_ADMIN.value:
+        if requisition["tenant_id"] != current_user["tenant_id"]:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cannot assign vendors to requisitions from other tenants"
+            )
+    
+    # Verify all vendors exist
+    for vendor_id in vendor_ids:
+        vendor = await db.tenants.find_one({"id": vendor_id, "type": "staffing_vendor"})
+        if not vendor:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Vendor with ID {vendor_id} not found"
+            )
+    
+    # Clear existing assignments for this requisition
+    await db.vendor_requisitions.delete_many({"requisition_id": requisition_id})
+    
+    # Create new assignments
+    assignments = []
+    for vendor_id in vendor_ids:
+        assignment = {
+            "id": str(uuid.uuid4()),
+            "requisition_id": requisition_id,
+            "vendor_id": vendor_id,
+            "client_tenant_id": requisition["tenant_id"],
+            "assigned_at": datetime.utcnow(),
+            "assigned_by": current_user["id"]
+        }
+        assignments.append(assignment)
+    
+    if assignments:
+        await db.vendor_requisitions.insert_many(assignments)
+    
+    # Create audit log
+    audit_log = {
+        "id": str(uuid.uuid4()),
+        "tenant_id": current_user["tenant_id"],
+        "user_id": current_user["id"],
+        "action": "vendors_assigned_to_requisition",
+        "resource_type": "requisition",
+        "resource_id": requisition_id,
+        "details": {"vendor_ids": vendor_ids},
+        "timestamp": datetime.utcnow()
+    }
+    await db.audit_logs.insert_one(audit_log)
+    
+    return {
+        "message": f"Successfully assigned {len(vendor_ids)} vendor(s) to requisition",
+        "vendor_ids": vendor_ids
+    }
+
+@router.get("/assigned-to-me")
+async def get_assigned_requisitions(
+    request: Request,
+    current_user: dict = Depends(get_current_user),
+    status_filter: Optional[str] = Query(None),
+    skip: int = 0,
+    limit: int = 100
+):
+    """
+    Get requisitions assigned to the current vendor.
+    For vendor users only.
+    """
+    db = request.state.db
+    
+    # Check if user is from a vendor tenant
+    tenant = await db.tenants.find_one({"id": current_user["tenant_id"]})
+    if not tenant or tenant["type"] != "staffing_vendor":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This endpoint is only for vendor users"
+        )
+    
+    # Get all requisitions assigned to this vendor
+    assignments = await db.vendor_requisitions.find(
+        {"vendor_id": current_user["tenant_id"]}
+    ).to_list(length=1000)
+    
+    requisition_ids = [a["requisition_id"] for a in assignments]
+    
+    if not requisition_ids:
+        return []
+    
+    # Build query for requisitions
+    query = {"id": {"$in": requisition_ids}}
+    
+    if status_filter:
+        query["status"] = status_filter
+    
+    requisitions = await db.requisitions.find(query).sort("created_at", -1).skip(skip).limit(limit).to_list(length=limit)
+    
+    # Enrich with creator names
+    result = []
+    for req in requisitions:
+        creator = await db.users.find_one({"id": req["created_by"]})
+        approver = await db.users.find_one({"id": req["approved_by"]}) if req.get("approved_by") else None
+        
+        req_response = RequisitionResponse(**req)
+        req_response.created_by_name = f"{creator['first_name']} {creator['last_name']}" if creator else None
+        req_response.approved_by_name = f"{approver['first_name']} {approver['last_name']}" if approver else None
+        result.append(req_response)
+    
+    return result
+
 @router.delete("/{requisition_id}")
 async def delete_requisition(
     request: Request,
