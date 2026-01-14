@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from contextlib import asynccontextmanager
 
 # Import routers
-from routes import auth, tenants, users, requisitions, candidates, app_submissions
+from routes import auth, tenants, users, requisitions, candidates, app_submissions, ai
 
 load_dotenv()
 
