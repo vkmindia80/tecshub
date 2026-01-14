@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 
 const ClientDashboard = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <DashboardLayout title="Enterprise Client Dashboard">
