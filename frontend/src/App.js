@@ -9,6 +9,11 @@ import SuperAdminDashboard from './pages/SuperAdminDashboard';
 import ClientDashboard from './pages/ClientDashboard';
 import VendorDashboard from './pages/VendorDashboard';
 import CandidateDashboard from './pages/CandidateDashboard';
+import Requisitions from './pages/Requisitions';
+import RequisitionDetail from './pages/RequisitionDetail';
+import Candidates from './pages/Candidates';
+import Applications from './pages/Applications';
+import SubmitCandidate from './pages/SubmitCandidate';
 import './App.css';
 
 function App() {
@@ -51,6 +56,60 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['candidate']}>
                 <CandidateDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Requisitions */}
+          <Route
+            path="/requisitions"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin', 'client_admin', 'client_user', 'vendor_admin', 'vendor_recruiter']}>
+                <Requisitions />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/requisitions/:id"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin', 'client_admin', 'client_user', 'vendor_admin', 'vendor_recruiter']}>
+                <RequisitionDetail />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Candidates */}
+          <Route
+            path="/candidates"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin', 'client_admin', 'client_user', 'vendor_admin', 'vendor_recruiter']}>
+                <Candidates />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Applications */}
+          <Route
+            path="/applications"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin', 'client_admin', 'client_user', 'vendor_admin', 'vendor_recruiter']}>
+                <Applications />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/submit-candidate"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin', 'client_admin', 'client_user', 'vendor_admin', 'vendor_recruiter']}>
+                <SubmitCandidate />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/submit-candidate/:requisitionId"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin', 'client_admin', 'client_user', 'vendor_admin', 'vendor_recruiter']}>
+                <SubmitCandidate />
               </ProtectedRoute>
             }
           />
