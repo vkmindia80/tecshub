@@ -14,6 +14,8 @@ import RequisitionDetail from './pages/RequisitionDetail';
 import Candidates from './pages/Candidates';
 import Applications from './pages/Applications';
 import SubmitCandidate from './pages/SubmitCandidate';
+import AIResumeParser from './pages/AIResumeParser';
+import AICandidateMatching from './pages/AICandidateMatching';
 import './App.css';
 
 function App() {
