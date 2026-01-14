@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from contextlib import asynccontextmanager
 
 # Import routers
-from routes import auth, tenants, users, requisitions, candidates, applications
+from routes import auth, tenants, users, requisitions, candidates, app_submissions
 
 load_dotenv()
 
@@ -79,7 +79,7 @@ app.include_router(tenants.router, prefix="/api/tenants", tags=["Tenants"])
 app.include_router(users.router, prefix="/api/users", tags=["Users"])
 app.include_router(requisitions.router, prefix="/api/requisitions", tags=["Requisitions"])
 app.include_router(candidates.router, prefix="/api/candidates", tags=["Candidates"])
-app.include_router(applications.router, prefix="/api/applications", tags=["Applications"])
+app.include_router(app_submissions.router, prefix="/api/applications", tags=["Applications"])
 
 @app.get("/api/health")
 async def health_check():
