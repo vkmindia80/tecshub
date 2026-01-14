@@ -116,6 +116,38 @@ const VendorDashboard = () => {
           </div>
         </div>
 
+        {/* AI Features Section */}
+        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg shadow-lg p-6 border-2 border-blue-200">
+          <div className="flex items-center mb-4">
+            <span className="text-3xl mr-3">🤖</span>
+            <h3 className="text-lg font-semibold text-gray-900">AI-Powered Recruiter Tools</h3>
+            <span className="ml-2 px-2 py-1 bg-blue-600 text-white text-xs font-semibold rounded-full">NEW</span>
+          </div>
+          <p className="text-gray-700 mb-4">Streamline candidate sourcing with AI assistance</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button 
+              onClick={() => navigate('/ai/resume-parser')}
+              className="p-4 bg-white border-2 border-blue-200 rounded-lg hover:border-blue-500 hover:shadow-md transition-all text-left"
+            >
+              <div className="flex items-center mb-2">
+                <span className="text-2xl mr-2">📄</span>
+                <div className="font-medium text-gray-900">AI Resume Parser</div>
+              </div>
+              <div className="text-sm text-gray-600">Auto-extract candidate information from resumes</div>
+            </button>
+            <button 
+              onClick={() => navigate('/ai/candidate-matching')}
+              className="p-4 bg-white border-2 border-blue-200 rounded-lg hover:border-blue-500 hover:shadow-md transition-all text-left"
+            >
+              <div className="flex items-center mb-2">
+                <span className="text-2xl mr-2">🎯</span>
+                <div className="font-medium text-gray-900">Smart Candidate Matching</div>
+              </div>
+              <div className="text-sm text-gray-600">Find perfect candidates for your jobs</div>
+            </button>
+          </div>
+        </div>
+
         {/* Assigned Jobs */}
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex justify-between items-center mb-4">
