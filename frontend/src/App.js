@@ -116,6 +116,24 @@ function App() {
             }
           />
 
+          {/* AI Features */}
+          <Route
+            path="/ai/resume-parser"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin', 'client_admin', 'client_user', 'vendor_admin', 'vendor_recruiter']}>
+                <AIResumeParser />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/ai/candidate-matching"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin', 'client_admin', 'client_user', 'vendor_admin', 'vendor_recruiter']}>
+                <AICandidateMatching />
+              </ProtectedRoute>
+            }
+          />
+
           {/* Default Route */}
           <Route path="/" element={<Navigate to="/login" replace />} />
           
